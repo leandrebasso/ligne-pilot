@@ -1,182 +1,27 @@
 {
-  "updated_at": "2026-12-04T20:30:00+01:00",
-  "demo": true,
+  "updated_at": "2026-12-04T21:10:00+01:00",
+  "demo": false,
   "kpis": {
-    "mrr": 258,
-    "clients": 3,
-    "leads7": 6,
-    "conv": "2 sur 6",
-    "rdv7": 11,
-    "appels7": 34,
-    "encaisse": 258,
-    "impayes": 1
+    "mrr": 0,
+    "clients": 0,
+    "leads7": 0,
+    "conv": "",
+    "rdv7": 0,
+    "appels7": 0,
+    "encaisse": 0,
+    "impayes": 0
   },
-  "ventes": [
-    {
-      "date": "2026-12-04",
-      "entreprise": "Plomberie Vidal",
-      "contact": "M. Vidal",
-      "offre": "Essentiel · 60 €",
-      "montant": 60,
-      "statut": "Actif",
-      "cls": "ok",
-      "source": "Site"
-    },
-    {
-      "date": "2026-12-03",
-      "entreprise": "Elec’Sud",
-      "contact": "S. Roux",
-      "offre": "Pro · 99 €",
-      "montant": 99,
-      "statut": "Actif",
-      "cls": "ok",
-      "source": "Recommandation"
-    },
-    {
-      "date": "2026-12-01",
-      "entreprise": "Chauffage Martin",
-      "contact": "L. Martin",
-      "offre": "Pro · 99 €",
-      "montant": 99,
-      "statut": "Actif",
-      "cls": "ok",
-      "source": "Site"
-    },
-    {
-      "date": "2026-12-04",
-      "entreprise": "Toiture Blanc",
-      "contact": "P. Blanc",
-      "offre": "Multi · 150 €",
-      "montant": 150,
-      "statut": "Devis envoyé",
-      "cls": "warn",
-      "source": "Formulaire"
-    },
-    {
-      "date": "2026-12-02",
-      "entreprise": "Serrure Lyon 3",
-      "contact": "A. Benali",
-      "offre": "Essentiel · 60 €",
-      "montant": 60,
-      "statut": "En attente de paiement",
-      "cls": "warn",
-      "source": "Téléphone"
-    }
-  ],
-  "emails": [
-    {
-      "date": "2026-12-04",
-      "entreprise": "Toiture Blanc",
-      "sujet": "Re : votre agent téléphonique",
-      "extrait": "« Le devis me convient, pouvez-vous démarrer avant Noël ? »",
-      "statut": "À répondre",
-      "cls": "warn"
-    },
-    {
-      "date": "2026-12-04",
-      "entreprise": "Serrure Lyon 3",
-      "sujet": "Lien de paiement",
-      "extrait": "« Je règle vendredi, gardez l’offre Essentiel. »",
-      "statut": "En attente",
-      "cls": "warn"
-    },
-    {
-      "date": "2026-12-03",
-      "entreprise": "Elec’Sud",
-      "sujet": "Mise en service",
-      "extrait": "« L’agent répond depuis hier, deux rendez-vous pris. »",
-      "statut": "Répondu",
-      "cls": "ok"
-    },
-    {
-      "date": "2026-12-02",
-      "entreprise": "Plomberie Vidal",
-      "sujet": "Question facturation",
-      "extrait": "« La facture de décembre est-elle prélevée le 5 ? »",
-      "statut": "À répondre",
-      "cls": "warn"
-    },
-    {
-      "date": "2026-11-30",
-      "entreprise": "Chauffage Martin",
-      "sujet": "Nouveau numéro",
-      "extrait": "« Merci de basculer les appels sur la nouvelle ligne. »",
-      "statut": "Traité",
-      "cls": "ok"
-    }
-  ],
-  "banque": [
-    {
-      "date": "2026-12-04",
-      "libelle": "Virement Plomberie Vidal",
-      "montant": 60,
-      "categorie": "Abonnement"
-    },
-    {
-      "date": "2026-12-03",
-      "libelle": "Virement Elec’Sud",
-      "montant": 99,
-      "categorie": "Abonnement"
-    },
-    {
-      "date": "2026-12-01",
-      "libelle": "Virement Chauffage Martin",
-      "montant": 99,
-      "categorie": "Abonnement"
-    },
-    {
-      "date": "2026-12-02",
-      "libelle": "Twilio — minutes d’appels",
-      "montant": -18.4,
-      "categorie": "Coût agent"
-    },
-    {
-      "date": "2026-12-01",
-      "libelle": "Vapi — abonnement",
-      "montant": -29,
-      "categorie": "Coût agent"
-    }
-  ],
-  "agents": [
-    {
-      "agent": "Agent · Plomberie Vidal",
-      "heure": "18:12",
-      "appel": "Appel entrant · Lyon 6e",
-      "duree": "1 min 42",
-      "resultat": "Rendez-vous pris",
-      "cls": "ok"
-    },
-    {
-      "agent": "Agent · Elec’Sud",
-      "heure": "17:40",
-      "appel": "Appel entrant · Marseille",
-      "duree": "2 min 05",
-      "resultat": "Rendez-vous pris",
-      "cls": "ok"
-    },
-    {
-      "agent": "Agent · Chauffage Martin",
-      "heure": "16:03",
-      "appel": "Appel manqué rappelé",
-      "duree": "0 min 58",
-      "resultat": "Message pris",
-      "cls": "warn"
-    },
-    {
-      "agent": "Agent · Toiture Blanc",
-      "heure": "11:27",
-      "appel": "Appel entrant · Villeurbanne",
-      "duree": "3 min 10",
-      "resultat": "Devis demandé",
-      "cls": "warn"
-    },
-    {
-      "agent": "Agent · Serrure Lyon 3",
-      "heure": "09:15",
-      "appel": "Appel entrant · Lyon 3e",
-      "duree": "1 min 12",
-      "resultat": "Rendez-vous pris",
-      "cls": "ok"
-    }
-  ]
+  "systeme": {
+    "agent": "LIGNE",
+    "statut": "inconnu",
+    "credit": null,
+    "seuil": 20,
+    "minutes_utilisees": 0,
+    "minutes_forfait": 200
+  },
+  "alertes": [],
+  "ventes": [],
+  "emails": [],
+  "banque": [],
+  "agents": []
 }
