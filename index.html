@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-:root{--navy:#0B1220;--ink:#0E1726;--line:#1E2A3D;--text:#EAF0F7;--muted:#93A3B8;--gold:#C9A227;--gold-soft:#3A2F12;--ok:#3FB950;--warn:#D29922;--bad:#F85149}
+:root{--navy:#0B1220;--ink:#0E1726;--line:#1E2A3D;--text:#EAF0F7;--muted:#93A3B8;--gold:#C9A227;--ok:#3FB950;--warn:#D29922;--bad:#F85149}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--navy);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 body{padding-bottom:86px}
@@ -19,11 +19,20 @@ header{padding:18px 18px 10px;display:flex;align-items:center;justify-content:sp
 .brand b{font-size:19px;letter-spacing:.14em}
 .brand span{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
 .install{border:1px solid var(--line);background:transparent;color:var(--gold);font-size:12px;padding:7px 11px;border-radius:999px}
-.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 18px 8px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 18px 4px}
 .kpi{background:linear-gradient(180deg,#111B2C,#0D1626);border:1px solid var(--line);border-radius:16px;padding:13px 14px}
 .kpi small{display:block;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
 .kpi strong{font-size:22px;font-weight:650;letter-spacing:-.02em}
 .kpi em{font-style:normal;font-size:11px;color:var(--muted);margin-left:6px}
+.alertes{padding:10px 18px 0}
+.alerte{border-radius:14px;padding:12px 14px;margin-bottom:8px;border:1px solid;display:flex;gap:12px;align-items:flex-start}
+.alerte.bad{background:#1F0F0F;border-color:#3D1D1D}
+.alerte.warn{background:#1E180A;border-color:#3A2F12}
+.alerte .dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:0 0 auto}
+.alerte.bad .dot{background:var(--bad)}
+.alerte.warn .dot{background:var(--warn)}
+.alerte b{display:block;font-size:14px;margin-bottom:3px}
+.alerte p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.4}
 .tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:rgba(11,18,32,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px 6px 14px;z-index:9}
 .tab{flex:1;background:none;border:0;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0}
 .tab.on{color:var(--gold)}
@@ -43,12 +52,13 @@ h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted
 .badge.ok{color:var(--ok);border-color:#1D3A24;background:#0F1F14}
 .badge.warn{color:var(--warn);border-color:#3A2F12;background:#1E180A}
 .badge.bad{color:var(--bad);border-color:#3D1D1D;background:#1F0F0F}
-.empty{color:var(--muted);font-size:13px;padding:24px 4px;text-align:center}
+.empty{color:var(--muted);font-size:13px;padding:26px 6px;text-align:center;line-height:1.5}
 .note{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
 </style>
 </head>
 <body>
 <header><div class="brand"><b>LIGNE</b><span>pilotage</span></div><button class="install" id="install">Installer</button></header>
+<div class="alertes" id="alertes"></div>
 <div class="kpis" id="kpis"></div>
 <main>
 <section id="ventes" class="on"><h2>Ventes</h2><div id="ventes-list"></div></section>
@@ -65,42 +75,68 @@ h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted
 <script>
 const $=(s)=>document.querySelector(s);
 const fmt=(n)=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n||0);
-const dateFr=(d)=>new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'short'});
+const dateFr=(d)=>d?new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'short'}):'';
 let DATA=null;
 
-async function load(){
-  try{const r=await fetch('data.json?t='+Date.now());DATA=await r.json();}
-  catch(e){DATA=null;}
-  render();
+function alertesAuto(d){
+  const out=(d.alertes||[]).slice();
+  const s=d.systeme||{};
+  if(typeof s.credit==='number'&&typeof s.seuil==='number'&&s.credit<=s.seuil){
+    out.unshift({niveau:s.credit<=0?'bad':'warn',titre:'Crédit agent bas',
+      texte:'Il reste '+fmt(s.credit)+' de crédit chez le fournisseur de voix. Rechargez pour éviter les appels coupés.'});
+  }
+  if(s.statut&&s.statut!=='ok'&&s.statut!=='inconnu'){
+    out.unshift({niveau:'bad',titre:'Agent hors service',texte:'Le dernier contrôle indique : '+s.statut+'. Les appels ne sont plus traités.'});
+  }
+  if(typeof s.minutes_utilisees==='number'&&typeof s.minutes_forfait==='number'&&s.minutes_forfait>0&&s.minutes_utilisees>=s.minutes_forfait*0.9){
+    out.push({niveau:'warn',titre:'Forfait de minutes bientôt atteint',
+      texte:s.minutes_utilisees+' minutes sur '+s.minutes_forfait+' utilisées ce mois. Au-delà, chaque minute est refacturée.'});
+  }
+  return out;
 }
 
 function render(){
-  if(!DATA){$('#kpis').innerHTML='<div class="kpi"><small>Erreur</small><strong>—</strong></div>';return;}
-  const k=DATA.kpis||{};
+  const d=DATA||{kpis:{},systeme:{}};
+  const al=alertesAuto(d);
+  $('#alertes').innerHTML=al.map(a=>'<div class="alerte '+(a.niveau==='bad'?'bad':'warn')+'"><span class="dot"></span><div><b>'+
+    (a.titre||'Alerte')+'</b><p>'+(a.texte||'')+'</p></div></div>').join('');
+  const k=d.kpis||{};
   $('#kpis').innerHTML=[
     ['Revenu mensuel',fmt(k.mrr),k.clients?k.clients+' clients':''],
-    ['Leads 7 j',k.leads7??'—',k.conv?'taux '+k.conv:''],
-    ['Rendez-vous 7 j',k.rdv7??'—',k.appels7?k.appels7+' appels':''],
+    ['Leads 7 j',k.leads7||'0',k.conv?'taux '+k.conv:''],
+    ['Rendez-vous 7 j',k.rdv7||'0',k.appels7?k.appels7+' appels':''],
     ['Encaissé ce mois',fmt(k.encaisse),k.impayes?k.impayes+' en attente':'']
   ].map(([l,v,e])=>'<div class="kpi"><small>'+l+'</small><strong>'+v+'</strong><em>'+e+'</em></div>').join('');
 
-  $('#ventes-list').innerHTML=(DATA.ventes||[]).map(v=>
+  $('#ventes-list').innerHTML=(d.ventes||[]).map(v=>
     '<div class="card"><div class="row"><b>'+v.entreprise+'</b><span class="amt">'+fmt(v.montant)+'/mois</span></div>'+
     '<p class="sub">'+v.contact+' · '+v.offre+' · '+dateFr(v.date)+'</p>'+
-    '<p style="margin:8px 0 0"><span class="badge '+v.cls+'">'+v.statut+'</span><span class="badge">'+v.source+'</span></p></div>').join('')||'<p class="empty">Aucune vente suivie.</p>';
+    '<p style="margin:8px 0 0"><span class="badge '+(v.cls||'')+'">'+v.statut+'</span><span class="badge">'+v.source+'</span></p></div>').join('')
+    ||'<p class="empty">Aucune vente enregistrée.<br>Les souscriptions apparaîtront ici automatiquement.</p>';
 
-  $('#mails-list').innerHTML=(DATA.emails||[]).map(m=>
+  $('#mails-list').innerHTML=(d.emails||[]).map(m=>
     '<div class="card"><div class="row"><b>'+m.entreprise+'</b><span>'+dateFr(m.date)+'</span></div>'+
     '<p class="sub" style="color:#C9D4E3;margin-top:6px">'+m.sujet+'</p><p class="sub">'+m.extrait+'</p>'+
-    '<p style="margin:8px 0 0"><span class="badge '+m.cls+'">'+m.statut+'</span></p></div>').join('')||'<p class="empty">Aucun échange.</p>';
+    '<p style="margin:8px 0 0"><span class="badge '+(m.cls||'')+'">'+m.statut+'</span></p></div>').join('')
+    ||'<p class="empty">Aucun échange client.<br>Les messages reçus sur l’adresse de contact s’afficheront ici.</p>';
 
-  $('#banque-list').innerHTML=(DATA.banque||[]).map(b=>
-    '<div class="card"><div class="row"><b>'+b.libelle+'</b><span class="amt '+(b.montant>=0?'pos':'neg')+'">'+(b.montant>=0?'+':'')+fmt(b.montant).replace('-','')+'</span></div>'+
-    '<p class="sub">'+dateFr(b.date)+' · '+b.categorie+'</p></div>').join('')||'<p class="empty">Aucune opération.</p>';
+  $('#banque-list').innerHTML=(d.banque||[]).map(b=>
+    '<div class="card"><div class="row"><b>'+b.libelle+'</b><span class="amt '+(b.montant>=0?'pos':'neg')+'">'+(b.montant>=0?'+':'')+fmt(Math.abs(b.montant))+'</span></div>'+
+    '<p class="sub">'+dateFr(b.date)+' · '+b.categorie+'</p></div>').join('')
+    ||'<p class="empty">Aucune opération.<br>Les encaissements et les frais des agents apparaîtront ici.</p>';
 
-  $('#agents-list').innerHTML=(DATA.agents||[]).map(a=>
+  $('#agents-list').innerHTML=(d.agents||[]).map(a=>
     '<div class="card"><div class="row"><b>'+a.agent+'</b><span>'+a.heure+'</span></div>'+
-    '<p class="sub">'+a.appel+' · '+a.duree+'</p><p style="margin:8px 0 0"><span class="badge '+a.cls+'">'+a.resultat+'</span></p></div>').join('')||'<p class="empty">Aucun appel.</p>';
+    '<p class="sub">'+a.appel+' · '+a.duree+'</p><p style="margin:8px 0 0"><span class="badge '+(a.cls||'')+'">'+a.resultat+'</span></p></div>').join('')
+    ||'<p class="empty">Aucun appel traité.<br>Les appels pris par vos agents s’ajouteront ici.</p>';
+}
+
+async function load(){
+  try{
+    const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});
+    DATA=await r.json();
+  }catch(e){ DATA=DATA||{kpis:{},systeme:{}}; }
+  render();
 }
 
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
@@ -114,6 +150,8 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;
 $('#install').onclick=async()=>{if(deferred){deferred.prompt();deferred=null;}else{alert('Sur iPhone : Partager, puis « Sur l’écran d’accueil ».');}};
 
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
+setInterval(load,60000);
 load();
 </script>
 </body>
